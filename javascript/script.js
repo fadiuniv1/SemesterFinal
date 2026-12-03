@@ -1,12 +1,29 @@
 // ============================================================
 // DARK THEME TOGGLE
 // ============================================================
+function readStoredTheme() {
+    try {
+        return localStorage.getItem('theme');
+    } catch (error) {
+        // Storage can be blocked in private or restricted browser modes.
+        return null;
+    }
+}
+
+function storeTheme(theme) {
+    try {
+        localStorage.setItem('theme', theme);
+    } catch (error) {
+        // The toggle still works for this page even if persistence is blocked.
+    }
+}
+
 function initDarkMode() {
     // Get all dark mode buttons (both on index and form pages)
     const buttons = document.querySelectorAll('#darkToggle, #darkToggleSmall');
     
     // Load saved preference from localStorage on page load
-    const savedTheme = localStorage.getItem('theme');
+    const savedTheme = readStoredTheme();
     if (savedTheme === 'dark') {
         document.body.classList.add('dark-theme');
     }
@@ -17,11 +34,7 @@ function initDarkMode() {
             document.body.classList.toggle('dark-theme');
             
             // Save preference to localStorage
-            if (document.body.classList.contains('dark-theme')) {
-                localStorage.setItem('theme', 'dark');
-            } else {
-                localStorage.setItem('theme', 'light');
-            }
+            storeTheme(document.body.classList.contains('dark-theme') ? 'dark' : 'light');
         });
     });
 }
